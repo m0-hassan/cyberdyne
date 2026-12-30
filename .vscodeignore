@@ -2,8 +2,6 @@
 .vscode/**
 .vscode-test/**
 .gitignore
-gulptask.js
-vsc-extension-quickstart.md
 
 # Exclude repo metadata
 **/.git/**

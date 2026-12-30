@@ -1,0 +1,82 @@
+# Packages the extension on every push and pull request.
+# Pushing a tag such as v1.0.0 also creates a GitHub release with the .vsix attached.
+#
+# Publishing is off until you turn it on under Settings > Secrets and variables > Actions:
+#   PUBLISH_MARKETPLACE = true   (variable) needs a Trusted Publishing policy for release.yml at
+#                                https://marketplace.visualstudio.com/manage
+#   PUBLISH_OPEN_VSX = true      (variable) needs an OVSX_PAT secret from https://open-vsx.org
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check that the tag matches package.json
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npx --yes @vscode/vsce@4 package --out cyberdyne.vsix
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: cyberdyne.vsix
+          if-no-files-found: error
+
+  github-release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - run: |
+          mv cyberdyne.vsix "cyberdyne-${GITHUB_REF_NAME#v}.vsix"
+          gh release create "$GITHUB_REF_NAME" ./*.vsix --title "Cyberdyne $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  marketplace:
+    needs: package
+    if: github.ref_type == 'tag' && vars.PUBLISH_MARKETPLACE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - run: npx --yes @vscode/vsce@4 publish --oidc --packagePath cyberdyne.vsix
+
+  open-vsx:
+    needs: package
+    if: github.ref_type == 'tag' && vars.PUBLISH_OPEN_VSX == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - run: npx --yes ovsx@1 publish cyberdyne.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
