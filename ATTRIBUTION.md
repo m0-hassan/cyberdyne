@@ -2,7 +2,7 @@
 
 ## Cyberdyne palette
 
-The Cyberdyne color palette was created by [ReagentX](https://github.com/ReagentX) and is distributed
+The Cyberdyne terminal color scheme was created by [ReagentX](https://github.com/ReagentX) and is distributed
 through the [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes) collection.
 
 ```text

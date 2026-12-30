@@ -65,7 +65,7 @@ Aims for readable contrast and translucent highlights. If anything looks off on 
 
 ## Attribution
 
-The Cyberdyne palette was created by [ReagentX](https://github.com/ReagentX) and is distributed through
+The Cyberdyne terminal color scheme was created by [ReagentX](https://github.com/ReagentX) and is distributed through
 [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes), which is where the
 [Ghostty](https://ghostty.org) theme of the same name comes from. This extension is an independent
 adaptation and is not affiliated with Ghostty. See [ATTRIBUTION.md](./ATTRIBUTION.md) for license notices.
